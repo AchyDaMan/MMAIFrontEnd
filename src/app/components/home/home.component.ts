@@ -1,5 +1,5 @@
-import { Component, HostListener, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, HostListener, ViewChild, ElementRef, AfterViewInit, Inject, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 
 @Component({
@@ -18,11 +18,17 @@ export class HomeComponent implements AfterViewInit {
   private playAttempts: number = 0;
   private maxPlayAttempts: number = 3;
 
-  constructor(private router: Router) {}
+  private isBrowser: boolean;
+
+  constructor(private router: Router, @Inject(PLATFORM_ID) platformId: Object) {
+    this.isBrowser = isPlatformBrowser(platformId);
+  }
 
   ngAfterViewInit(): void {
     // Set up intersection observer for better performance
-    this.setupVideoPlayback();
+    if (this.isBrowser) {
+      this.setupVideoPlayback();
+    }
   }
 
   onVideoLoaded(): void {
@@ -88,6 +94,7 @@ export class HomeComponent implements AfterViewInit {
 
   @HostListener('window:scroll', [])
   onScroll(): void {
+    if (!this.isBrowser) return;
     const scrollPosition = window.scrollY;
     const fadeThreshold = 500;
     this.imageOpacity = scrollPosition >= fadeThreshold ? 0 : 1;

@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, HostListener, OnInit } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { Component, HostListener, OnInit, Inject, PLATFORM_ID } from '@angular/core';
 import { RouterModule, NavigationEnd, Router } from '@angular/router';
 import { AuthService } from '../../auth.service';
 
@@ -18,13 +18,17 @@ export class HeaderComponent implements OnInit {
   isAccountMenuOpen: boolean = false;
 
   mainScreens: string[] = ['/home', '/about', '/features', '/techoverview', '/letsstart', '/contact'];
+  private isBrowser: boolean;
 
-  constructor(private router: Router, private authService: AuthService) {
+  constructor(private router: Router, private authService: AuthService, @Inject(PLATFORM_ID) platformId: Object) {
+    this.isBrowser = isPlatformBrowser(platformId);
     // Subscribe to router events
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
         // Scroll to top after navigation is complete
-        window.scrollTo(0, 0);
+        if (this.isBrowser) {
+          window.scrollTo(0, 0);
+        }
       }
     });
   }
