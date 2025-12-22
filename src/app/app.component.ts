@@ -2,6 +2,7 @@ import { Component, OnInit, Inject, PLATFORM_ID } from '@angular/core';
 import { FooterComponent } from './components/footer/footer.component';
 import { RouterOutlet, RouterModule, NavigationEnd, Router } from '@angular/router';
 import { HeaderComponent } from './components/header/header.component';
+import { ContactWidgetComponent } from './components/contact-widget/contact-widget.component';
 import { filter } from 'rxjs/operators';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -12,7 +13,7 @@ import { AuthService } from './auth.service';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, HeaderComponent, FooterComponent, CommonModule],
+  imports: [RouterOutlet, HeaderComponent, FooterComponent, ContactWidgetComponent, CommonModule],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })
