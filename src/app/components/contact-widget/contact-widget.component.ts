@@ -10,15 +10,17 @@ import { AppEnv } from '../../config/env';
   imports: [CommonModule, FormsModule],
   template: `
     <!-- Floating Contact Widget -->
-    <div class="fixed bottom-6 left-6 z-[9999] font-sans">
+    <div [style.position]="'fixed'" [style.bottom]="'24px'" [style.left]="'24px'" [style.zIndex]="'9999'" style="font-family: sans-serif;">
       <!-- Chat Bubble Icon Button -->
       <button
         *ngIf="!isOpen"
         (click)="toggleWidget()"
-        class="w-14 h-14 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg hover:shadow-xl transform hover:scale-110 transition-all duration-300 flex items-center justify-center"
+        style="width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(to right, #2563eb, #4f46e5); color: white; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center; transition: all 0.3s ease;"
+        (mouseenter)="$event.target.style.boxShadow='0 6px 20px rgba(0,0,0,0.25)'"
+        (mouseleave)="$event.target.style.boxShadow='0 4px 12px rgba(0,0,0,0.15)'"
         aria-label="Open contact widget"
       >
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg style="width: 24px; height: 24px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
         </svg>
       </button>
@@ -26,72 +28,80 @@ import { AppEnv } from '../../config/env';
       <!-- Chat Widget Panel -->
       <div
         *ngIf="isOpen"
-        class="bg-white rounded-2xl shadow-2xl w-96 max-w-[calc(100vw-32px)] overflow-hidden flex flex-col border border-gray-200 animate-in slide-in-from-bottom-5 duration-300"
+        style="background: white; border-radius: 16px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); width: 384px; max-width: calc(100vw - 48px); overflow: hidden; display: flex; flex-direction: column; border: 1px solid #e5e7eb; animation: slideUp 0.3s ease-out;"
       >
         <!-- Header -->
-        <div class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-5 flex justify-between items-center">
+        <div style="background: linear-gradient(to right, #2563eb, #4f46e5); color: white; padding: 20px; display: flex; justify-content: space-between; align-items: flex-start;">
           <div>
-            <h3 class="font-bold text-lg">Contact Us</h3>
-            <p class="text-sm text-blue-100">We'd love to hear from you</p>
+            <h3 style="font-weight: bold; font-size: 18px; margin: 0 0 4px 0;">Contact Us</h3>
+            <p style="font-size: 14px; color: rgba(255,255,255,0.8); margin: 0;">We'd love to hear from you</p>
           </div>
           <button
             (click)="toggleWidget()"
-            class="text-white hover:bg-blue-700 rounded-full p-1 transition-colors"
+            style="background: none; border: none; color: white; cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center; transition: background 0.2s;"
+            (mouseenter)="$event.target.style.background='rgba(255,255,255,0.1)'"
+            (mouseleave)="$event.target.style.background='none'"
             aria-label="Close contact widget"
           >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg style="width: 20px; height: 20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
             </svg>
           </button>
         </div>
 
         <!-- Content Area -->
-        <div class="p-5 overflow-y-auto max-h-96">
+        <div style="padding: 20px; overflow-y: auto; max-height: 384px;">
           <!-- Success Message -->
-          <div *ngIf="submitSuccess" class="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
-            <p class="text-green-800 font-medium">Thank you for reaching out! We'll get back to you soon.</p>
+          <div *ngIf="submitSuccess" style="background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; padding: 16px; margin-bottom: 16px;">
+            <p style="color: #166534; font-weight: 500; margin: 0;">Thank you for reaching out! We'll get back to you soon.</p>
           </div>
 
           <!-- Error Message -->
-          <div *ngIf="submitError" class="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
-            <p class="text-red-800 text-sm">{{ submitError }}</p>
+          <div *ngIf="submitError" style="background: #fef2f2; border: 1px solid #fca5a5; border-radius: 8px; padding: 16px; margin-bottom: 16px;">
+            <p style="color: #991b1b; font-size: 14px; margin: 0;">{{ submitError }}</p>
           </div>
 
           <!-- Form -->
-          <form *ngIf="!submitSuccess" (ngSubmit)="onSubmit()" #contactForm="ngForm" class="space-y-4">
+          <form *ngIf="!submitSuccess" (ngSubmit)="onSubmit()" #contactForm="ngForm" style="display: flex; flex-direction: column; gap: 16px;">
             <!-- Name Field -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Name</label>
+              <label style="display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 4px;">Name</label>
               <input
                 type="text"
                 [(ngModel)]="formData.name"
                 name="name"
                 required
                 placeholder="Your name"
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                style="width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; transition: all 0.2s;"
+                (focus)="$event.target.style.outline='none'; $event.target.style.boxShadow='0 0 0 2px rgba(37, 99, 235, 0.5)'"
+                (blur)="$event.target.style.boxShadow='none'"
               />
             </div>
 
             <!-- Email Field -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+              <label style="display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 4px;">Email</label>
               <input
                 type="email"
                 [(ngModel)]="formData.email"
                 name="email"
                 required
                 placeholder="your@email.com"
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                style="width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; transition: all 0.2s;"
+                (focus)="$event.target.style.outline='none'; $event.target.style.boxShadow='0 0 0 2px rgba(37, 99, 235, 0.5)'"
+                (blur)="$event.target.style.boxShadow='none'"
               />
             </div>
 
             <!-- Subject Field -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+              <label style="display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 4px;">Subject</label>
               <select
                 [(ngModel)]="formData.subject"
                 name="subject"
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                style="width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; transition: all 0.2s;"
+                (focus)="$event.target.style.outline='none'; $event.target.style.boxShadow='0 0 0 2px rgba(37, 99, 235, 0.5)'"
+                (blur)="$event.target.style.boxShadow='none'"
               >
                 <option value="">Select a topic</option>
                 <option value="general">General Inquiry</option>
@@ -104,14 +114,16 @@ import { AppEnv } from '../../config/env';
 
             <!-- Message Field -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Message</label>
+              <label style="display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 4px;">Message</label>
               <textarea
                 [(ngModel)]="formData.message"
                 name="message"
                 required
                 placeholder="Tell us more..."
                 rows="4"
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition resize-none"
+                style="width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; transition: all 0.2s; resize: none;"
+                (focus)="$event.target.style.outline='none'; $event.target.style.boxShadow='0 0 0 2px rgba(37, 99, 235, 0.5)'"
+                (blur)="$event.target.style.boxShadow='none'"
               ></textarea>
             </div>
 
@@ -119,27 +131,33 @@ import { AppEnv } from '../../config/env';
             <button
               type="submit"
               [disabled]="isSubmitting || !contactForm.valid"
-              class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium py-2 rounded-lg hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              style="width: 100%; background: linear-gradient(to right, #2563eb, #4f46e5); color: white; font-weight: 500; padding: 10px 16px; border: none; border-radius: 8px; cursor: pointer; transition: all 0.2s; opacity: 1;"
+              [style.opacity]="isSubmitting || !contactForm.valid ? '0.5' : '1'"
+              [style.cursor]="isSubmitting || !contactForm.valid ? 'not-allowed' : 'pointer'"
             >
               {{ isSubmitting ? 'Sending...' : 'Send Message' }}
             </button>
           </form>
 
           <!-- Quick Links -->
-          <div *ngIf="!submitSuccess" class="border-t border-gray-200 mt-4 pt-4">
-            <p class="text-xs text-gray-600 mb-3 font-medium">Quick Links</p>
-            <div class="space-y-2">
+          <div *ngIf="!submitSuccess" style="border-top: 1px solid #e5e7eb; margin-top: 16px; padding-top: 16px;">
+            <p style="font-size: 12px; color: #4b5563; margin-bottom: 12px; font-weight: 500;">Quick Links</p>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
               <a
-                href="mailto:support@mymenu.ai"
-                class="block text-sm text-blue-600 hover:text-blue-700 font-medium transition"
+                [href]="'mailto:support@mymenu.ai'"
+                style="font-size: 14px; color: #2563eb; text-decoration: none; font-weight: 500; transition: color 0.2s;"
+                (mouseenter)="$event.target.style.color='#1d4ed8'"
+                (mouseleave)="$event.target.style.color='#2563eb'"
               >
-                📧 Email: support@mymenu.ai
+                📧 Email: support&#64;mymenu.ai
               </a>
               <a
                 href="https://mymenu.ai"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="block text-sm text-blue-600 hover:text-blue-700 font-medium transition"
+                style="font-size: 14px; color: #2563eb; text-decoration: none; font-weight: 500; transition: color 0.2s;"
+                (mouseenter)="$event.target.style.color='#1d4ed8'"
+                (mouseleave)="$event.target.style.color='#2563eb'"
               >
                 🌐 Visit Website
               </a>
@@ -150,7 +168,7 @@ import { AppEnv } from '../../config/env';
     </div>
   `,
   styles: [`
-    @keyframes slideInFromBottom {
+    @keyframes slideUp {
       from {
         transform: translateY(20px);
         opacity: 0;
@@ -159,9 +177,6 @@ import { AppEnv } from '../../config/env';
         transform: translateY(0);
         opacity: 1;
       }
-    }
-    .animate-in {
-      animation: slideInFromBottom 0.3s ease-out;
     }
   `]
 })
