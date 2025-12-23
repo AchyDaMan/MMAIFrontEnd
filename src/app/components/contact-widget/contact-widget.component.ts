@@ -1,4 +1,4 @@
-import { Component, PLATFORM_ID, Inject } from '@angular/core';
+import { Component, PLATFORM_ID, Inject, OnInit, HostListener } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -11,6 +11,11 @@ import { AppEnv } from '../../config/env';
   template: `
     <!-- Floating Contact Widget -->
     <div class="widget-container">
+      <!-- Popup Message -->
+      <div *ngIf="showPopup && !isOpen" class="popup-message">
+        <span>Talk to us today!</span>
+      </div>
+
       <!-- Chat Bubble Icon Button -->
       <button
         *ngIf="!isOpen"
@@ -151,9 +156,25 @@ import { AppEnv } from '../../config/env';
     .widget-container {
       position: fixed;
       bottom: 24px;
-      left: 24px;
+      right: 24px;
       z-index: 9999;
       font-family: sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .popup-message {
+      background: white;
+      color: #2563eb;
+      padding: 10px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      animation: popupSlide 0.4s ease-out;
+      white-space: nowrap;
     }
 
     .bubble-button {
@@ -373,13 +394,25 @@ import { AppEnv } from '../../config/env';
         opacity: 1;
       }
     }
+
+    @keyframes popupSlide {
+      from {
+        transform: translateX(20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
   `]
 })
-export class ContactWidgetComponent {
+export class ContactWidgetComponent implements OnInit {
   isOpen = false;
   isSubmitting = false;
   submitSuccess = false;
   submitError = '';
+  showPopup = true;
 
   formData = {
     name: '',
@@ -397,10 +430,24 @@ export class ContactWidgetComponent {
     this.isBrowser = isPlatformBrowser(platformId);
   }
 
+  ngOnInit(): void {
+    if (this.isBrowser) {
+      window.addEventListener('scroll', () => this.onScroll());
+    }
+  }
+
+  @HostListener('window:scroll')
+  onScroll(): void {
+    if (window.scrollY > 100) {
+      this.showPopup = false;
+    }
+  }
+
   toggleWidget(): void {
     this.isOpen = !this.isOpen;
     this.submitSuccess = false;
     this.submitError = '';
+    this.showPopup = false;
   }
 
   onSubmit(): void {
@@ -412,7 +459,6 @@ export class ContactWidgetComponent {
     this.isSubmitting = true;
     this.submitError = '';
 
-    // Send contact message to backend
     const payload = {
       name: this.formData.name,
       email: this.formData.email,
@@ -427,7 +473,6 @@ export class ContactWidgetComponent {
           this.isSubmitting = false;
           this.submitSuccess = true;
           this.resetForm();
-          // Auto-close after 3 seconds
           setTimeout(() => {
             this.toggleWidget();
           }, 3000);
